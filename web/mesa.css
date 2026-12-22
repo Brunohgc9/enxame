@@ -1,0 +1,73 @@
+/* a mesa de jogo: jogadores à esquerda, "o que fazer agora" embaixo, lances à direita */
+#mesaJogadores{position:fixed;left:8px;top:52px;z-index:20;display:flex;flex-direction:column;gap:6px;width:230px}
+#mesaJogadores button{margin:0;text-align:left;border:0;border-left:6px solid #888;border-radius:6px;background:#101b2cee;color:#eef2ea;padding:6px 8px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+#mesaJogadores .carta.vez{outline:2px solid #ffd21a;background:#22304aee}
+#mesaJogadores .carta b{font-size:15px}
+#mesaJogadores small{font-size:12px;opacity:.85}
+.selo{align-self:flex-start;font-size:10px;font-weight:800;letter-spacing:1px;border-radius:3px;padding:1px 5px}
+.selo.humano{background:#ffd21a;color:#14100a}
+.selo.ia{background:#39465f;color:#cfd8ea}
+#mesaJogadores .convidar{border-left-color:#ffd21a;font-weight:700}
+
+#mesaDoca{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:21;width:min(760px,calc(100vw - 16px));background:#101b2cf2;color:#eef2ea;border-radius:10px;padding:8px 12px;box-shadow:0 8px 28px #000a;text-align:center}
+#mesaDoca.minha{outline:3px solid #ffd21a}
+#mesaDoca:empty{display:none}
+#mesaDoca .topo{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+#mesaDoca .topo b{font-size:17px;margin-right:6px}
+#mesaDoca .passo{font-size:11px;border-radius:10px;padding:1px 8px;background:#2a3752;opacity:.65}
+#mesaDoca .passo.agora{background:#ffd21a;color:#14100a;opacity:1;font-weight:800}
+#mesaDoca p{margin:5px 0;font-size:15px}
+#mesaDoca .fila{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#mesaDoca button{margin:0;padding:8px 14px;background:#2f3d5c;color:#fff;border:0;border-radius:6px;font-weight:700;cursor:pointer}
+#mesaDoca button.principal{background:#e8c468;color:#14100a;font-size:16px}
+#mesaDoca button:disabled{opacity:.35;cursor:default}
+
+#mesaLances{position:fixed;right:8px;top:52px;z-index:19;width:260px;max-height:40vh;overflow:auto;background:#101b2cd9;color:#eef2ea;border-radius:8px;padding:6px 8px}
+#mesaLances h4{margin:0 0 4px;font-size:11px;letter-spacing:1px;opacity:.7}
+#mesaLances p{margin:3px 0;padding:2px 6px;border-left:4px solid #888;font-size:12.5px;cursor:pointer}
+body.menu #mesaLances{display:none}
+
+#mesaAviso{position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:45;max-width:min(520px,80vw);background:#0b1220f5;color:#fff;border-bottom:5px solid;border-radius:8px;padding:8px 18px;font-size:17px;font-weight:700;text-align:center;pointer-events:none}
+
+/* a mesa substitui o que ficava repetido ou espalhado */
+body.mesa #tvAtacar{display:none!important}
+body.mesa.vendo-cidade #mesaJogadores,body.mesa.vendo-cidade #mesaLances{display:none}
+#tvFichas button.lance{outline:4px solid #fff;animation:lance .5s infinite alternate;z-index:5}
+#tvFichas button.foco{outline:4px solid #ffd21a;z-index:5}
+@keyframes lance{from{outline-color:#fff}to{outline-color:#ffd21a}}
+
+/* convidado: a ficha de entrada no meio; depois de entrar ela só abre quando pedida */
+body.convidado:not(.entrou) #salaCaixa{left:50%;right:auto;transform:translateX(-50%);top:60px}
+body.convidado:not(.entrou) #mesaJogadores,body.convidado:not(.entrou) #mesaDoca,body.convidado:not(.entrou) #mesaLances{display:none}
+body.convidado.entrou #salaCaixa{display:none}
+body.convidado.entrou.maisAberto #salaCaixa{display:block;top:52px;bottom:190px;max-height:none;right:8px;left:auto;z-index:50}
+
+@media (max-width:820px){
+  #mesaJogadores{flex-direction:row;overflow-x:auto;right:8px;width:auto}
+  #mesaJogadores button{flex:0 0 auto}
+  #mesaJogadores small{font-size:11px}
+  #mesaLances{display:none}
+  #mesaAviso{top:130px}
+}
+
+#mesaDoca .abas{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:7px;border-top:1px solid #33435f;padding-top:6px}
+#mesaDoca button.aba{padding:3px 10px;font-size:12px;background:#1b2740}
+#mesaDoca button.aba.agora{background:#eef2ea;color:#14100a}
+#mesaDoca .comandos{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:6px;max-height:22vh;overflow:auto}
+#mesaDoca .comandos button{padding:4px 9px;font-size:12.5px;font-weight:600}
+#mesaDoca .comandos label{font-size:12.5px}
+
+/* tela enxuta: poucas palavras; o noticiário e a lista de lances ficam no Menu */
+body.mesa #tvBaixo,body.mesa #mesaLances,body.mesa #tvData,body.mesa #tvTitulo small,body.mesa header .transporte #proximo,body.mesa header .transporte #auto,body.mesa #botaoGpu:disabled,body.mesa header .turno{display:none!important}
+body.mesa #tv{bottom:0}
+#mesaJogadores{width:auto;gap:4px}
+#mesaJogadores button{flex-direction:row;align-items:center;gap:7px;padding:4px 9px}
+#mesaJogadores .carta b{font-size:13px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mesaJogadores .selo{align-self:center;background:#ffd21a;color:#14100a}
+#mesaDoca{bottom:12px;width:auto;min-width:300px;max-width:calc(100vw - 16px)}
+#mesaDoca p{font-size:16px;margin:2px 0 6px}
+#mesaDoca .fila button{font-size:15px}
+#mesaDoca button.mais.aberto{background:#eef2ea;color:#14100a}
+#mesaDoca .abas,#mesaDoca .comandos{max-width:620px;margin-left:auto;margin-right:auto}
+#mesaAviso{font-size:14px;padding:5px 14px}
+body.mesa #pausar,body.mesa #turno,body.mesa #cerebro{display:none!important}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cidade em 3D</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#1b2233;font:14px system-ui,sans-serif}
+  canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  #nome{position:absolute;left:12px;top:10px;color:#fff;font:700 24px Georgia,serif;text-shadow:0 1px 8px #000}
+  nav{position:absolute;left:12px;right:12px;bottom:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  button{border:0;border-radius:6px;padding:8px 12px;background:#f2ecdd;color:#1e1a15;cursor:pointer;font:600 13px system-ui,sans-serif}
+</style>
+</head>
+<body>
+<canvas id="cena"></canvas>
+<div id="nome">abrindo a cidade…</div>
+<nav><button id="olhos">👁 Olhos de mosca</button><button id="atacar">⚔ Ver um ataque</button><button id="fechar">✖ Fechar</button></nav>
+<script src="motor3d.js"></script>
+<script src="cidade.js"></script>
+<script src="cidade3d.js"></script>
+</body>
+</html>

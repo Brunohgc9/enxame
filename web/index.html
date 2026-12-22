@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enxame</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#10202b;color:#eef2ea;font:14px/1.4 system-ui,sans-serif}
+  header{display:flex;justify-content:space-between;align-items:center;padding:6px 14px;flex-wrap:wrap;gap:6px}
+  h1{font-size:18px;margin:0;letter-spacing:2px}
+  .barra-topo{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  select{background:#1b2f3c;color:#eef2ea;border:1px solid #345;border-radius:6px;padding:4px}
+  #palco{position:relative}
+  #mapa{width:100%;display:block;background:#173447;max-height:56vh}
+  path.t{stroke:#0d1a22;stroke-width:1;cursor:pointer}
+  path.t:hover{filter:brightness(1.25)}
+  path.sel{stroke:#fff;stroke-width:3}
+  path.t.radio{fill:#b6ff00!important;stroke:#f4ff3a;stroke-width:2.5;animation:radiacao 1.2s infinite alternate}
+  @keyframes radiacao{from{fill-opacity:.35}to{fill-opacity:.95}}
+  path.alvo{stroke:#fff;stroke-width:3;stroke-dasharray:6 3}
+  path.pode{stroke:#ffd21a;stroke-width:2.5;animation:pisca 1s infinite alternate}
+  @keyframes pisca{from{stroke-opacity:.2}to{stroke-opacity:1}}
+  line.rota{stroke:#cfe3ee;stroke-width:1.2;stroke-dasharray:3 4;opacity:.55;pointer-events:none}
+  .ficha{pointer-events:none}
+  .ficha circle{stroke:#fff;stroke-width:1.5}
+  .ficha text{fill:#fff;font:bold 13px system-ui;text-anchor:middle;dominant-baseline:central}
+  .botao-mapa{cursor:pointer}
+  .botao-mapa rect{fill:#e8c468;stroke:#fff;stroke-width:2}
+  .botao-mapa text{font:bold 15px system-ui;fill:#10202b;text-anchor:middle;dominant-baseline:central}
+  nav{padding:0 14px 6px}
+  nav button.ativa{background:#e8c468;color:#10202b}
+  nav button{background:#1b2f3c;color:#eef2ea}
+  button{background:#e8c468;border:0;border-radius:6px;padding:7px 12px;font-weight:600;cursor:pointer;margin:4px 4px 0 0;color:#10202b}
+  button:disabled{opacity:.4;cursor:default}
+  #narra{position:absolute;left:0;right:0;bottom:0;background:#0b1620d9;padding:8px 14px;font-size:16px;font-weight:600;min-height:40px}
+  #duelo{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 14px;background:#0f1b24}
+  .lado-duelo{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center;background:#1b2f3c;border-radius:8px;padding:8px}
+  .cabeca{text-align:center}
+  .cabeca .nome{font-weight:700;font-size:15px}
+  .sub{font-size:12px;opacity:.75}
+  .mosca{width:92px;height:92px}
+  .placar{font-size:30px;font-weight:800;color:#ffd21a;line-height:1}
+  .grafo{width:100%;height:190px;display:block;background:#0f1b24;border-radius:6px}
+  .dica{position:fixed;background:#000d;color:#fff;padding:5px 8px;border-radius:5px;font-size:12px;pointer-events:none;max-width:260px;z-index:9}
+  .legenda{padding:0 14px 8px;font-size:12px;opacity:.85}
+  .leg{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px;vertical-align:middle}
+  main{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;padding:10px 14px}
+  section{background:#1b2f3c;border-radius:8px;padding:10px}
+  h2{font-size:13px;margin:0 0 6px;text-transform:uppercase;opacity:.7}
+  .cor{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+  #diario{max-height:160px;overflow:auto;font-size:13px}
+  label{font-size:13px}
+  details{padding:0 14px 4px;font-size:13px}
+  details p{margin:4px 0}
+  #arena{position:relative;background:#0a1219}
+  #tela3d{width:100%;height:60vh;min-height:380px;display:block;cursor:grab;touch-action:none}
+  .rotulo{position:absolute;top:56px;width:46%;pointer-events:none;text-shadow:0 1px 3px #000;font-size:12px}
+  #grafos3d{display:grid;gap:6px;padding:6px 8px}
+  #grafos3d canvas{width:100%;height:150px;background:#0d1a23;border-radius:6px}
+  #dica{margin:6px 0;padding:6px 8px;background:#2a3b10;border-left:3px solid #c8e05a;border-radius:4px;font-size:13px}
+  #guia{font-size:13px} #guia h4{margin:8px 0 2px;color:#ffe38a} #guia table{border-collapse:collapse;margin:4px 0} #guia td{border:1px solid #345;padding:2px 8px}
+  .rotulo.peq{font-size:11px} .rotulo.peq .titulo{font-size:13px} .rotulo.peq .contador{font-size:14px}
+  .rotulo .titulo{font-size:16px;font-weight:700}
+  .rotulo.mini .sub,.rotulo.mini .total{display:none} .rotulo.mini .titulo{font-size:11px} .rotulo.mini .contador{font-size:11px}
+  .rotulo .contador{font-size:18px;font-weight:700;color:#ffd21a}
+  .etq{position:absolute;pointer-events:none;font-size:12px;font-weight:700;color:#fff;background:#000a;padding:2px 6px;border-radius:4px;white-space:nowrap}
+  .etq.entrada{transform:translate(-100%,60%);border-right:3px solid #33e6ff}
+  .etq.saida{transform:translate(-100%,-160%);border-right:3px solid #ffd21a}
+  #linha{width:100%;height:70px;display:block}
+  .controles{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:4px 14px 8px}
+  .controles input[type=range]{flex:1;min-width:150px}
+  .controles button{margin:0}
+  [hidden]{display:none!important}
+  @media(max-width:800px){#duelo{grid-template-columns:1fr}}
+  #decisoes{max-height:230px;overflow:auto;font-size:13px}
+  .dec{padding:4px 6px;border-left:3px solid #667;margin-bottom:3px}
+  .dec.cerebro{border-left-color:#4aa3ff;background:#4aa3ff22}
+  #neuronio div{font-size:13px;margin-top:4px}
+  #cartao{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:#000c;opacity:0;pointer-events:none;transition:opacity .4s;border-top:12vh solid #000;border-bottom:12vh solid #000}
+  #cartao.ativo{opacity:1}
+  #cartao b{font:700 clamp(24px,5vw,52px)/1.15 Georgia,serif;letter-spacing:3px}
+  #cartao span{font:italic 18px Georgia,serif;margin-top:12px;max-width:640px}
+  #cronica{max-height:240px;overflow:auto;font:14px/1.5 Georgia,serif;margin-top:8px}
+  #cronica .canto{font-weight:700;color:#e8c468;margin-top:8px} #cronica .gloria{color:#ffd21a} #cronica .luto{color:#c9ced6;font-style:italic}
+  #pensamentos{max-height:340px;overflow:auto;font-size:13px} #pensamentos ol{margin:4px 0 8px;padding-left:22px} #pensamentos small{opacity:.7}
+
+  header{position:sticky;top:0;z-index:20;background:#0b1620;border-bottom:1px solid #2a4254}
+  .transporte,.menu{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button.grande{font-size:15px;padding:9px 16px;background:#5fcf80}
+  button.sec{background:#2a4254;color:#eef2ea}
+  #turno{font-weight:700;background:#1b2f3c;padding:4px 10px;border-radius:12px}
+  #config,#ajuda{background:#14283a;border-bottom:1px solid #2a4254;padding:10px 14px}
+  #config{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+  #config .grupo{background:#1b2f3c;border-radius:8px;padding:8px}
+  #config .grupo b{display:block;margin-bottom:4px;color:#ffe38a;font-size:12px;text-transform:uppercase}
+  #config label{display:block;margin:3px 0}
+  #config small{opacity:.7;display:block}
+  #faixa{background:#c0392b;color:#fff;text-align:center;font-weight:800;padding:6px;letter-spacing:2px}
+  .layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:10px;padding:10px 14px;align-items:start}
+  @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+  .esq{min-width:0}
+  .dir{display:flex;flex-direction:column;gap:10px;position:sticky;top:64px;max-height:calc(100vh - 74px);overflow:auto}
+  @media(max-width:1000px){.dir{position:static;max-height:none}}
+  .esq nav{padding:0 0 6px}
+  .esq .legenda,.esq .controles{padding-left:0;padding-right:0}
+  .grupo-botoes{display:flex;flex-wrap:wrap;gap:0;margin-top:6px}
+  .grupo-botoes:empty{display:none}
+  .rotuloGrupo{font-size:11px;text-transform:uppercase;opacity:.6;margin-top:8px}
+  .baixo{padding:0 14px 14px;display:grid;gap:8px}
+  .baixo details{background:#1b2f3c;border-radius:8px;padding:8px 12px}
+  .baixo summary{cursor:pointer;font-weight:700}
+  #duelo{padding:10px 0}
+  #ajuda details{padding:0 0 4px}
+</style>
+</head>
+<body>
+<div id="cartao" aria-live="polite"><b></b><span></span></div>
+<header>
+  <h1>ENXAME</h1>
+  <div class="transporte">
+    <button id="auto" class="grande">▶ Moscas jogam sozinhas</button>
+    <button id="pausar" class="sec" disabled>⏸ Pausar</button>
+    <button id="proximo" class="sec" title="Termina o seu turno e deixa o computador jogar">⏭ Passar a vez</button>
+    <label>velocidade <select id="vel"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select></label>
+    <span id="turno">Turno 1</span>
+    <span id="cerebro">cérebro: conectando…</span>
+  </div>
+  <div class="menu">
+    <button id="btnConfig" class="sec">⚙ Configurações</button>
+    <button id="btnAjuda" class="sec">❓ Como jogar</button>
+    <button id="novo" class="sec">Novo jogo</button>
+  </div>
+</header>
+<div id="faixa" hidden>⏸ PAUSADO: clique em Retomar</div>
+<div id="config" hidden>
+  <div class="grupo"><b>Cérebro (o que deixa lento)</b>
+    <label>Usar o cérebro de mosca em: <select id="modoCerebro"><option value="minhas">só nas batalhas do vermelho</option><option value="todas" selected>todas as batalhas (o cérebro decide tudo)</option><option value="nenhum">nenhuma (rápido, sem cérebro)</option></select></label>
+    <label>Ataques de cada enxame por turno: <select id="maxAtaques"><option value="2">até 2 (os anos passam depressa)</option><option value="3" selected>até 3</option><option value="8">até 8 (guerra total)</option></select></label>
+    <label>Duração simulada por mosca: <select id="duracao"><option value="200" selected>200 ms (completo)</option><option value="100">100 ms (mais rápido, mais ruidoso)</option></select></label>
+    <small>Cada mosca da batalha tem o seu cérebro de 138 mil neurônios simulado de verdade neste PC. Menos duração = mais rápido, resultado mais ruidoso.</small>
+    <input type="checkbox" id="rapida" hidden>
+    <label><input type="checkbox" id="aovivo" checked> mostrar o cérebro ao vivo na aba 3D</label>
+  </div>
+  <div class="grupo"><b>Partida</b>
+    <label>Seu poder: <select id="poder"><option value="veloz">Enxame veloz</option><option value="blindada">Colmeia blindada</option><option value="espias">Espiãs</option><option value="propaganda">Propaganda</option><option value="vacina">Vacina</option></select></label>
+    <label>Moscas por território: <select id="inicio"><option>3</option><option>5</option><option selected>7</option><option>12</option></select></label>
+    <label>Tamanho das batalhas: <select id="tamanho"><option value="classica">3 contra 2 (rápida)</option><option value="grande" selected>5 contra 4</option><option value="epica">8 contra 6 (épica, mais lenta)</option></select></label>
+    <label title="Liga a bomba nuclear (fictícia, só no jogo)"><input type="checkbox" id="apocalipse"> modo Apocalipse ☢</label>
+    <small>Mudar poder ou moscas reinicia a partida.</small>
+  </div>
+  <div class="grupo"><b>Som</b><label><input type="checkbox" id="som" checked> efeitos sonoros</label></div>
+</div>
+<div id="ajuda" hidden>
+<details>
+  <summary><b>Como isto funciona (leia uma vez)</b></summary>
+  <p>🪰 Cada mosca do mapa é um exército. Numa batalha, os dois lados <b>provam açúcar</b>: um cérebro de mosca de verdade (138.639 neurônios, ligados como no cérebro de uma mosca fotografada em microscópio) é simulado no computador.</p>
+  <p>🧠 O açúcar acende os <b>neurônios do gosto</b> (azuis). Eles avisam os vizinhos, que avisam outros, e assim o sinal corre pelas conexões até o <b>neurônio da tromba</b> (amarelo), que faz a mosca esticar a língua.</p>
+  <p>🏆 Quem esticar a tromba mais vezes em 0,2 segundo vence a rodada, e o perdedor perde uma ou duas moscas. O grafo mostra o caminho do sinal que realmente aconteceu.</p>
+  <p>🎓 <b>Aprender:</b> a colônia que vence reforça as conexões que usou (linhas douradas), então da próxima vez o sinal chega mais forte. Essa regra de aprendizado é do jogo, não da mosca real.</p>
+  <p>⚠️ O cérebro só decide <b>quem vence cada batalha</b>. Quem ataca quem, no modo sozinho, é regra programada.</p>
+</details>
+<details>
+  <summary><b>📖 Guia completo de regras (custos, turnos, vitória)</b></summary>
+  <div id="guia"></div>
+</details>
+<details>
+  <summary><b>O que é o "açúcar"?</b></summary>
+  <p>É o estímulo que damos ao cérebro. Na mosca de verdade, a língua (a tromba) tem neurônios do gosto que avisam "doce!". Aqui, 20 desses neurônios recebem pulsos elétricos simulados, 60 a 90 por segundo, como se a mosca estivesse provando açúcar. Isso desencadeia o reflexo de esticar a tromba, comandado pelo neurônio MN9.</p>
+  <p>Por que açúcar? Porque o circuito do doce até a tromba é um dos que o artigo científico conferiu com moscas reais. Guerra é a nossa metáfora: quem tem mais "fome" (mais esticadas de tromba em 0,2 s) vence a disputa. Mais moscas no território = estímulo mais forte.</p>
+</details>
+<details>
+  <summary><b>Como as moscas jogam War?</b></summary>
+  <p><b>Turno:</b> 1) reforço: ganham moscas (metade dos territórios, no mínimo 3, mais o bônus de continente inteiro); 2) ataque: escolhem de onde para onde; 3) movimento: levam moscas sobrando para a fronteira.</p>
+  <p><b>Quem decide o quê:</b> o computador coloca reforços onde há mais inimigos por perto, ataca quando tem pelo menos 2 moscas a mais que o vizinho e leva as sobras para a fronteira. Isso são regras que eu programei. O cérebro de mosca decide só o resultado de cada batalha, e o aprendizado (vitória reforça as conexões usadas) faz a colônia vencedora ficar um pouco mais forte.</p>
+  <p><b>Vitória:</b> cumprir o objetivo secreto ou ficar sozinho no mapa.</p>
+</details>
+<details>
+  <summary><b>Modo Apocalipse ☢ (desligado por padrão)</b></summary>
+  <p>É só uma regra do jogo de tabuleiro, entre moscas. Com ele ligado, qualquer colônia pode comprar uma <b>bomba nuclear</b> (25 🍬) e lançá-la contra qualquer território inimigo do mapa. O alvo fica com 1 sobrevivente, perde operárias e caças, e vira <b>radioativo por 8 turnos</b>: não produz açúcar, ninguém compra nem reforça ali, e o humor despenca (muita chance de guerra civil). <b>O país inteiro sofre:</b> os vizinhos perdem soldadas e operárias (êxodo e chuva radioativa), todos os territórios do país atingido perdem humor, ele perde 30% do açúcar e sua renda cai pela metade por 5 turnos. Há ainda <b>inverno nuclear</b>: −1 de açúcar de renda para todas as colônias por 3 turnos. Quem lançou ganha má fama (humor cai). O alvo sempre fica radioativo (verde piscando no mapa); com o poder Vacina, pela metade do tempo.</p>
+  <p>O computador só usa quando está perdendo feio (poucos territórios), e explica no painel de decisões.</p>
+</details>
+<details>
+  <summary><b>Poderes das colônias</b></summary>
+  <p>Cada colônia tem um poder. <b>Enxame veloz:</b> +6 Hz de estímulo ao atacar (as moscas atacam mais rápido). <b>Colmeia blindada:</b> +8 Hz ao defender e bombas matam só 1. <b>Espiãs:</b> 1 vez por turno rouba até 3 de açúcar de um inimigo. <b>Propaganda:</b> 1 vez por turno sobe o humor de um território seu ou derruba o de um inimigo. <b>Vacina:</b> o humor dos seus territórios cai metade da velocidade e vassalos se rebelam metade das vezes.</p>
+  <p>Seu poder é escolhido no topo da página (muda o jogo ao escolher); os outros são sorteados.</p>
+</details>
+<details>
+  <summary><b>Humor e guerras civis</b></summary>
+  <p>Cada território tem um humor, de 😡 a 😄. Sobe com vitórias e reforços; cai com derrotas, cerco (inimigos em volta com mais moscas) e com <b>impérios enormes</b> (acima de 10 territórios todos ficam mais descontentes). O humor altera o estímulo do cérebro em até ±10 Hz.</p>
+  <p>Território com humor muito baixo pode se <b>rebelar</b>: vira dos Rebeldes (laranja), que jogam por conta própria e podem atacar seu antigo dono.</p>
+  <p>⚠️ Humor e rebelião são regras do jogo, não sentimentos de verdade: o modelo simula neurônios disparando, não emoções nem ideias.</p>
+</details>
+</div>
+<div class="layout">
+  <div class="esq">
+    <nav><button id="abaMapa" class="ativa">Mapa e batalhas</button><button id="abaArena">Cérebro em 3D</button></nav>
+    <div id="vistaMapa">
+      <div id="palco"><svg id="mapa" viewBox="0 0 1440 572"></svg>
+      <div id="narra">Clique no mapa para começar.</div></div>
+      <div id="duelo">
+        <div class="lado-duelo" id="d0"><div class="cabeca"></div><canvas class="grafo" id="g0"></canvas></div>
+        <div class="lado-duelo" id="d1"><div class="cabeca"></div><canvas class="grafo" id="g1"></canvas></div>
+      </div>
+      <div class="legenda">Cada bolinha do grafo é um neurônio que disparou; cada linha, uma conexão real.
+        <span class="leg" style="background:#33e6ff"></span>sentiu o açúcar
+        <span class="leg" style="background:#ffd21a"></span>neurônio da tromba (MN9)
+        <span class="leg" style="background:#ffd21a;border-radius:0;height:3px"></span>conexão reforçada.
+        Passe o mouse ou clique num neurônio para saber quem é. <button id="repetirDuelo" class="sec">Repetir a batalha</button></div>
+    </div>
+    <div id="arena" hidden>
+      <div id="narra3d" style="background:#22404f;padding:10px 14px;font-weight:600">Faça uma batalha e volte aqui: as moscas aparecem com o cérebro dentro da cabeça.</div>
+      <canvas id="tela3d"></canvas>
+      <div id="etiquetas"></div>
+      <canvas id="linha"></canvas>
+      <div id="grafos3d"></div>
+      <div class="controles">
+        <button id="repetir" class="sec">Repetir</button>
+        <input type="range" id="tempo" min="0" max="200" step="0.5" value="0" aria-label="instante da simulação em milissegundos">
+        <span>0–200 ms de cérebro, em câmera lenta</span>
+        <label><input type="checkbox" id="socerebro"> só o cérebro</label>
+      </div>
+      <div class="legenda">Cada ponto é um neurônio na posição real. Cinza: parado. Azul: gosto. Cor da equipe: disparou. Linhas: conexões por onde o sinal passou (douradas = reforçadas). Arraste para girar, role para aproximar.</div>
+    </div>
+  </div>
+  <aside class="dir">
+    <section><h2>Seu turno</h2><div id="fase"></div><div id="dica"></div>
+      <div class="rotuloGrupo">Ações de guerra</div><div id="acoes" class="grupo-botoes"></div>
+      <div class="rotuloGrupo">Compras (açúcar 🍬)</div><div id="compras" class="grupo-botoes"></div>
+      <div class="rotuloGrupo">Poderes e armas especiais</div><div id="especiais" class="grupo-botoes"></div></section>
+    <section><h2>Enxames</h2><div id="placar"></div><h2 style="margin-top:10px">Seu objetivo secreto</h2><div id="objetivo"></div></section>
+    <section><h2>Decisões ao vivo <small>(azul = o cérebro; cinza = regra programada)</small></h2><div id="decisoes"></div></section>
+  </aside>
+</div>
+<div class="baixo">
+  <details open><summary>🧠 Linha de raciocínio de cada mosca (última batalha)</summary><div id="pensamentos"></div></details>
+  <details open><summary>📜 A crônica da guerra</summary><div id="heroinas"></div><div id="cronica"></div></details>
+  <details open><summary>Diário</summary><div id="diario"></div></details>
+  <details><summary>Aprendizado das colônias</summary><div id="aprendizado">Nada aprendido ainda.</div></details>
+  <details><summary>O que é este neurônio? (clique numa bolinha do grafo)</summary><div id="neuronio">Clique em uma bolinha de um dos grafos para ver, em palavras simples, o que aquele neurônio faz.</div></details>
+  <details><summary>Prova de que não é teatro</summary><div class="controles" id="provas">
+    <button id="provaEmb" class="sec">Normal × conexões embaralhadas</button>
+    <button id="provaAle" class="sec">Normal × neurônios sorteados</button>
+    <small>mesmo estímulo; só muda a fiação ou quem recebe o açúcar</small></div></details>
+</div>
+<script src="site.js"></script>
+<script>
+  if (location.protocol === "file:") location.replace("http://127.0.0.1:8765/");  // sem servidor não há cérebro
+</script>
+<script src="mapa.js"></script>
+<script src="amostras.js"></script>
+<script src="grafo.js"></script>
+<script src="cena.js"></script>
+<script src="arena.js"></script>
+<script src="epico.js"></script>
+<script src="jogo.js"></script>
+<script src="zoom.js"></script>
+<script src="odisseia.js"></script>
+<script src="aliancas.js"></script>
+<script src="campo3d.js"></script>
+<script src="visao.js"></script>
+<script src="aovivo.js"></script>
+<script src="globo.js"></script>
+<script src="sociedade.js"></script>
+<script src="guerra.js"></script>
+<script src="mundo.js"></script>
+<script src="carreira.js"></script>
+<script src="arsenal.js"></script>
+<script src="velocidade.js"></script>
+<script src="crimes.js"></script>
+<script src="vida.js"></script>
+<script src="gpu.js"></script>
+<script src="novo.js"></script>
+<script src="conselho.js"></script>
+<script src="vivo.js"></script>
+<script src="jornal.js"></script>
+<script src="tv.js"></script>
+<script src="guerra3d.js"></script>
+<script src="sala.js"></script>
+<script src="mundo2.js"></script>
+<script src="barrinha.js"></script>
+<script src="comandos.js"></script>
+<script src="mesa.js"></script>
+<script src="autoteste.js"></script>
+</body>
+</html>

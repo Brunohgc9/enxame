@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1e1a15">
+<title>Aprender — o cérebro de uma mosca</title>
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="aprender.css">
+</head>
+<body>
+<header>
+  <a href="./">← Voltar ao jogo</a> · <a href="laboratorio.html">Laboratório</a>
+  <h1>Como uma mosca decide</h1>
+  <p class="olho">Um curso curto de neurociência, da membrana de uma célula até a memória. Os gráficos usam as mesmas equações do jogo.</p>
+  <nav><a href="#p0">1. A célula</a><a href="#p1">2. Eletricidade</a><a href="#l1">3. Neurônio e sinapse</a><a href="#p2">4. Neurotransmissores</a><a href="#p3">5. O cérebro</a><a href="#p4">6. Conectoma</a><a href="#p5">7. O modelo</a><a href="#l3">8. Açúcar e tromba</a><a href="#l4">9. Disputa</a><a href="#l5">10. Genes</a><a href="#p6">11. Aprender</a><a href="#p7">12. No jogo</a><a href="#p8">13. Limites</a><a href="#p9">14. Teste</a><a href="#p10">Glossário</a></nav>
+</header>
+<main>
+
+<section id="p0">
+  <h2>1. A célula que pensa</h2>
+  <p>O sistema nervoso é feito de <b>neurônios</b> e de <b>células da glia</b>, que dão suporte, limpam e isolam. Um neurônio é uma célula especializada em receber sinais, somá-los e decidir se passa um sinal adiante.</p>  <table><tr><th>Parte</th><th>Para que serve</th></tr><tr><td><b>Dendritos</b></td><td>ramos que recebem os sinais</td></tr><tr><td><b>Corpo celular</b> (soma)</td><td>guarda o núcleo com o DNA e fabrica o que a célula precisa</td></tr><tr><td><b>Axônio</b></td><td>o fio que leva o disparo para longe</td></tr><tr><td><b>Terminais</b></td><td>onde o sinal é entregue ao próximo neurônio</td></tr></table>
+  <p>Na mosca há um detalhe curioso: muitos neurônios têm o corpo celular <b>pendurado de lado</b>, na casca do cérebro. Os ramos que de fato trocam sinais ficam no miolo, chamado <b>neuropilo</b>.</p>
+</section>
+
+<section id="p1">
+  <h2>2. A eletricidade: por que um neurônio dispara</h2>
+  <p>Dentro e fora da célula há quantidades diferentes de átomos com carga, os <b>íons</b>: sódio (Na⁺), potássio (K⁺), cloro (Cl⁻) e cálcio (Ca²⁺). A membrana separa os dois lados, e por isso existe uma voltagem entre eles, o <b>potencial de membrana</b>.</p>
+  <ul>
+    <li><b>Bomba de sódio e potássio:</b> gasta energia (ATP) para pôr 3 Na⁺ para fora e 2 K⁺ para dentro. É ela que mantém a diferença.</li>
+    <li><b>Canais iônicos:</b> portas na membrana. Cada uma deixa passar um tipo de íon.</li>
+    <li><b>Repouso:</b> sobra um interior negativo. No modelo do jogo, −52 mV.</li>
+  </ul>
+  <p>Quando a voltagem sobe até o <b>limiar</b>, acontece o <b>potencial de ação</b>:</p>
+  <ol>
+    <li>canais de sódio se abrem, o Na⁺ entra e a voltagem dispara para cima;</li>
+    <li>eles se fecham, canais de potássio se abrem, o K⁺ sai e a voltagem despenca;</li>
+    <li>por um instante o neurônio não consegue disparar de novo: o <b>período refratário</b>.</li>
+  </ol>
+  <p>O disparo é <b>tudo ou nada</b>: não existe disparo "mais forte". A intensidade é contada pela <b>frequência</b>, quantos disparos por segundo (Hz). Hodgkin e Huxley descreveram essa dança em 1952, no axônio gigante da lula, e ganharam o Nobel.</p>
+  <p class="nota">Na mosca real, vários neurônios pequenos nem disparam: passam sinais graduais, que sobem e descem. O modelo do jogo trata todos como se disparassem.</p>
+</section>
+
+<section id="l1">
+  <h2>3. O neurônio é um balde furado</h2>
+  <p>Um neurônio guarda uma pequena voltagem. Em repouso ela fica em <b>−52 mV</b>. Cada sinal que chega empurra a voltagem para cima, e ela escorre de volta sozinha. Se passar de <b>−45 mV</b>, o neurônio <b>dispara</b>: manda um pulso aos vizinhos, volta a −52 mV e descansa por 2,2 milésimos de segundo.</p>
+  <canvas id="c1" width="900" height="260" aria-label="Gráfico da voltagem do neurônio"></canvas>
+  <div class="controles">
+    <button id="um">Dar um empurrão</button>
+    <label>Empurrões por segundo <input id="ritmo1" type="range" min="0" max="400" value="0"><output id="o1"></output></label>
+  </div>
+  <p class="descubra"><b>Tente descobrir:</b> um empurrão sozinho faz disparar? E vários bem juntos? <span id="cont1"></span></p>
+</section>
+<section id="l2">
+  <h2>3b. A sinapse diz quanto e para que lado</h2>
+  <p>Dois neurônios se ligam por <b>sinapses</b>. No modelo, cada uma vale <b>0,275 mV</b>. O que importa é quantas existem entre os dois e de que tipo são: as <b>excitatórias</b> empurram para cima, as <b>inibitórias</b> empurram para baixo. O sinal leva 1,8 milésimo de segundo para atravessar.</p>
+  <canvas id="c2" width="900" height="240" aria-label="Efeito de um disparo no neurônio vizinho"></canvas>
+  <div class="controles">
+    <label>Sinapses entre os dois <input id="n2" type="range" min="1" max="200" value="30"><output id="o2"></output></label>
+    <label><input type="checkbox" id="inib"> Inibitória</label>
+    <button id="disparar">Disparar o primeiro</button>
+  </div>
+  <p class="descubra"><b>Tente descobrir:</b> quantas sinapses um único disparo precisa para fazer o vizinho disparar também?</p>
+</section>
+
+<section id="p2">
+  <h2>4. Neurotransmissores: as palavras da sinapse</h2>
+  <p>Na <b>sinapse química</b>, o disparo faz entrar cálcio no terminal; bolsinhas (<b>vesículas</b>) se fundem à membrana e soltam moléculas na fenda. Elas se prendem a <b>receptores</b> do outro lado e abrem canais. Depois são recolhidas ou destruídas. Existem também sinapses <b>elétricas</b>, pontes diretas entre células, que o modelo do jogo não inclui.</p>  <table><tr><th>Molécula</th><th>Na mosca, em geral</th><th>No modelo</th></tr><tr><td>Acetilcolina</td><td>o principal "sobe"</td><td>excita</td></tr><tr><td>GABA</td><td>o principal "desce"</td><td>inibe</td></tr><tr><td>Glutamato</td><td>no cérebro central costuma frear</td><td>inibe</td></tr><tr><td>Dopamina</td><td>avisa recompensa ou castigo; muda o aprendizado</td><td>simplificada</td></tr><tr><td>Serotonina e octopamina</td><td>humor do cérebro: fome, sono, agressividade</td><td>simplificadas</td></tr></table>
+  <p>A mesma molécula pode excitar ou inibir: quem decide é o <b>receptor</b>. E cada animal usa as moléculas do seu jeito: nos nossos músculos quem manda contrair é a acetilcolina; nos da mosca, é o glutamato.</p>
+</section>
+
+<section id="p3">
+  <h2>5. O cérebro da mosca</h2>
+  <p>A mosca-das-frutas (<i>Drosophila melanogaster</i>) tem um cérebro menor que um grão de areia, com cerca de <b>140 mil neurônios</b> e dezenas de milhões de sinapses. Um cérebro humano tem uns 86 bilhões de neurônios. Mesmo assim a mosca voa, corteja, briga, dorme, aprende e lembra.</p>  <table><tr><th>Região</th><th>O que faz</th></tr><tr><td><b>Lobos ópticos</b></td><td>visão; juntam mais da metade dos neurônios</td></tr><tr><td><b>Lobos antenais</b></td><td>primeira parada do cheiro, organizada em cerca de 50 bolinhas (glomérulos)</td></tr><tr><td><b>Corpo cogumelo</b></td><td>aprendizado e memória, sobretudo de cheiros</td></tr><tr><td><b>Corno lateral</b></td><td>respostas inatas a cheiros</td></tr><tr><td><b>Complexo central</b></td><td>direção, navegação, escolha de para onde andar</td></tr><tr><td><b>Zona subesofágica</b></td><td>gosto, alimentação, movimentos da boca</td></tr></table>
+  <p>A mosca é estudada há mais de cem anos. Com ela se descobriu que os genes ficam nos cromossomos (Morgan) e os genes do relógio biológico (Nobel de 2017).</p>
+</section>
+
+<section id="p4">
+  <h2>6. O conectoma: o mapa de quem fala com quem</h2>
+  <p>Um <b>conectoma</b> é o mapa das ligações de um cérebro. O da mosca adulta foi feito assim:</p>
+  <ol>
+    <li>um cérebro foi fixado e cortado em cerca de <b>7 mil fatias</b> finíssimas;</li>
+    <li>um microscópio eletrônico fotografou tudo, gerando milhões de imagens;</li>
+    <li>programas de inteligência artificial seguiram cada ramo de fatia em fatia;</li>
+    <li>centenas de pessoas corrigiram os erros (o projeto <b>FlyWire</b>);</li>
+    <li>outro programa encontrou as sinapses e estimou o neurotransmissor de cada neurônio.</li>
+  </ol>
+  <p>O jogo usa a versão 783 do FlyWire, com <b>138.639 neurônios</b>. O mapa diz <i>quem</i> se liga a quem e <i>quantas vezes</i>. Ele não diz a força exata de cada ligação, nem os hormônios, nem o que muda com a experiência.</p>
+</section>
+
+<section id="p5">
+  <h2>7. O modelo: integrar, vazar e disparar</h2>
+  <p>Cada um dos neurônios segue a mesma conta, chamada <b>LIF</b> (do inglês <i>leaky integrate-and-fire</i>):</p>
+  <p><code>τm · dv/dt = (v_repouso − v) + g</code><br><code>τs · dg/dt = −g</code></p>
+  <p><b>v</b> é a voltagem; <b>g</b> é o empurrão que chega das sinapses e vai sumindo. Quando <b>v</b> passa do limiar, o neurônio dispara, volta ao repouso e descansa.</p>  <table><tr><th>Número</th><th>Valor</th></tr><tr><td>Repouso</td><td>−52 mV</td></tr><tr><td>Limiar</td><td>−45 mV</td></tr><tr><td>Tempo de vazamento (τm)</td><td>20 ms</td></tr><tr><td>Tempo da sinapse (τs)</td><td>5 ms</td></tr><tr><td>Descanso após disparar</td><td>2,2 ms</td></tr><tr><td>Atraso do sinal</td><td>1,8 ms</td></tr><tr><td>Peso de cada sinapse</td><td>0,275 mV</td></tr></table>
+  <p>É simples de propósito: não há forma dos ramos, nem canais separados. Mesmo assim, Shiu e colegas mostraram em 2024 que, com o conectoma, essa conta já <b>prevê</b> quais neurônios participam de comportamentos como comer e limpar as antenas.</p>
+</section>
+
+<section id="l3">
+  <h2>8. Do açúcar à tromba</h2>
+  <p>Quando uma mosca pisa em açúcar, <b>21 neurônios do paladar</b> começam a disparar. O sinal atravessa o cérebro e chega a um neurônio motor chamado <b>MN9</b>, que estica a tromba para comer. É assim que o jogo pergunta as coisas: cada opção vira uma dose de açúcar, e a tromba que mais dispara responde.</p>
+  <canvas id="c3" width="900" height="420" aria-label="Os neurônios do cérebro da mosca"></canvas>
+  <p>No jogo, o painel <b>Cérebro ao vivo</b> mostra estes neurônios disparando enquanto a batalha é decidida.</p>
+  <p>Medidas feitas neste computador, com o cérebro inteiro de <b>138.639 neurônios</b> (3 moscas por opção, 100 milésimos de segundo):</p>
+  <table>
+    <tr><th>Dose de açúcar</th><th>Disparos do MN9</th></tr>
+    <tr><td>forte (95%)</td><td><i style="--v:4"></i>4,0</td></tr>
+    <tr><td>fraca (10%)</td><td><i style="--v:0"></i>0,0</td></tr>
+    <tr><td>duas opções iguais</td><td><i style="--v:2"></i>2,0 contra 0,7</td></tr>
+  </table>
+  <p class="nota">A última linha mostra uma coisa importante: com doses iguais o resultado ainda varia, porque os disparos do paladar chegam em momentos sorteados.</p>
+</section>
+
+<section id="l4">
+  <h2>9. Quando dois sinais disputam</h2>
+  <p>O cérebro raramente ouve uma coisa só. O amargo, por exemplo, freia a vontade de comer. <b>Este é um modelo de brinquedo com um neurônio só</b>, para sentir a ideia; o jogo não usa amargo.</p>
+  <canvas id="c4" width="900" height="220" aria-label="Voltagem de um neurônio recebendo açúcar e amargo"></canvas>
+  <div class="controles">
+    <label>Açúcar <input id="doce" type="range" min="0" max="400" value="220"><output id="o4a"></output></label>
+    <label>Amargo <input id="amargo" type="range" min="0" max="400" value="0"><output id="o4b"></output></label>
+  </div>
+  <p class="descubra"><b>Disparos em um segundo:</b> <span id="cont4"></span></p>
+</section>
+
+<section id="l5">
+  <h2>10. Genes: cada país, um cérebro um pouco diferente</h2>
+  <p>No jogo, cada país tem uma linhagem. Os filhos herdam, com pequenas mudanças, a <b>força das sinapses</b> e o <b>limiar de disparo</b>. Isso mexe no cérebro de verdade, não só no placar:</p>
+  <table>
+    <tr><th>Linhagem</th><th>MN9 em duas medidas</th></tr>
+    <tr><td>normal</td><td><i style="--v:4"></i>4,0 e 2,7</td></tr>
+    <tr><td>sinapses 5% mais fortes, limiar 0,5 mV mais baixo</td><td><i style="--v:5"></i>5,0 e 5,0</td></tr>
+    <tr><td>sinapses 5% mais fracas, limiar 0,5 mV mais alto</td><td><i style="--v:.7"></i>0,7 e 0,0</td></tr>
+  </table>
+  </section>
+
+<section id="p6">
+  <h2>11. Como cérebros aprendem</h2>
+  <p>Aprender é <b>mudar o cérebro com a experiência</b>. A mudança mais estudada é a <b>plasticidade sináptica</b>: sinapses que ficam mais fortes ou mais fracas.</p>  <table><tr><th>Ideia</th><th>O que diz</th></tr><tr><td><b>Habituação</b></td><td>um estímulo repetido e sem consequência passa a ser ignorado</td></tr><tr><td><b>Sensibilização</b></td><td>depois de um susto, tudo provoca mais reação</td></tr><tr><td><b>Condicionamento clássico</b></td><td>dois eventos juntos ficam ligados (o cão de Pavlov e o sino)</td></tr><tr><td><b>Condicionamento operante</b></td><td>a ação que dá recompensa se repete</td></tr><tr><td><b>Regra de Hebb</b> (1949)</td><td>quem dispara junto, se liga</td></tr><tr><td><b>STDP</b></td><td>a ordem importa: se A dispara pouco antes de B, a ligação tende a crescer; se depois, a diminuir</td></tr><tr><td><b>LTP e LTD</b></td><td>fortalecimento e enfraquecimento que duram</td></tr></table>
+  <h3>A experiência clássica com moscas</h3>
+  <p>Moscas sentem um cheiro enquanto levam um choque leve, e outro cheiro sem choque. Depois podem escolher um dos dois: a maioria foge do cheiro do choque. Com açúcar no lugar do choque, elas procuram o cheiro. Foi assim que se acharam mutantes "esquecidos", como <i>dunce</i> e <i>rutabaga</i>, que mexem com o AMP cíclico, um mensageiro dentro da célula. O mesmo mensageiro aparece na memória de lesmas-do-mar (Kandel, Nobel de 2000) e de mamíferos.</p>
+  <h3>Onde a memória da mosca mora</h3>
+  <p>No <b>corpo cogumelo</b>. Cada cheiro ativa um pequeno conjunto, diferente, dos milhares de <b>células de Kenyon</b>. Elas falam com poucos <b>neurônios de saída</b>, que empurram a mosca para chegar perto ou fugir. <b>Neurônios de dopamina</b> trazem a notícia: um grupo sinaliza recompensa, outro castigo.</p>
+  <p>Quando cheiro e dopamina chegam juntos, a sinapse entre a célula de Kenyon e o neurônio de saída <b>enfraquece</b>. Ou seja: a mosca aprende a gostar enfraquecendo o caminho que mandava fugir, e aprende a temer enfraquecendo o que mandava chegar perto.</p>
+  <h3>Memória curta e longa</h3>
+  <p>A memória de minutos usa o que a célula já tem. A de dias precisa ligar genes (com a proteína CREB) e fabricar proteínas novas, e se forma melhor com treinos <b>espaçados</b> do que tudo de uma vez. Vale para moscas e para você estudando para uma prova. O sono também ajuda a fixar.</p>
+</section>
+
+<section id="p7">
+  <h2>12. O que o jogo faz quando a mosca "aprende"</h2>
+  <p>A regra do jogo é uma versão <b>muito simplificada</b>, parecida com a de Hebb com recompensa:</p>
+  <ol>
+    <li>a mosca vence uma batalha (ou faz um treino);</li>
+    <li>o programa marca as ligações excitatórias em que o neurônio de antes disparou <b>antes</b> do de depois;</li>
+    <li>cada uma cresce <b>5%</b> do peso original, até no máximo <b>1,5 vez</b>;</li>
+    <li>cada país guarda as suas, e um jogo novo apaga tudo.</li>
+  </ol>
+  <p>Brinque com a regra: cada quadrado é uma ligação; as marcadas participaram do disparo.</p>
+  <div id="brinquedo"></div>
+  <div class="controles"><button id="premio">Dar recompensa</button><button id="zerar">Esquecer</button></div>
+  <p class="descubra"><b>Compare com a mosca de verdade:</b> nela o reforço acontece em um lugar específico (o corpo cogumelo), guiado pela dopamina, e costuma <b>enfraquecer</b> sinapses. No jogo ele fortalece ligações pelo cérebro todo. É um brinquedo inspirado em biologia, não uma simulação da memória da mosca.</p>
+  <p class="nota">No site publicado o cérebro roda no seu navegador, mas sem essa regra: o aprendizado só acontece rodando o jogo no computador.</p>
+</section>
+
+<section id="p8">
+  <h2>13. O que o cérebro decide, e os limites</h2>
+  <h3>O que o cérebro decide e o que é regra do jogo</h3>
+  <ul>
+    <li><b>Cérebro:</b> escolhe entre SIM e NÃO e dá a força de cada lado numa batalha.</li>
+    <li><b>Regra do jogo:</b> economia, clima, doenças, o tamanho das doses e o que acontece depois de cada escolha.</li>
+  </ul>
+  <h3>Limites honestos</h3>
+  <ul>
+    <li>O mapa de ligações vem de <b>uma</b> mosca adulta fêmea. Todas as moscas do jogo partem dele.</li>
+    <li>O modelo não tem corpo, hormônios nem memória. Uma mosca real muda com a experiência.</li>
+    <li>Ele sabe quem se liga a quem, mas o comportamento de cada neurônio é simplificado: todos seguem a mesma conta do balde.</li>
+    <li>A mosca não entende de guerra. Ela só “prova” doses, e nós traduzimos a situação em açúcar.</li>
+  </ul>
+  <p class="nota">Fontes: o mapa de ligações é o FlyWire (Dorkenwald e colegas, <i>Nature</i>, 2024). O modelo de disparos é o de Shiu e colegas, <i>Nature</i>, 2024, “A Drosophila computational brain model reveals sensorimotor processing”.</p>
+
+</section>
+
+<section id="p9">
+  <h2>14. Teste o que você entendeu</h2>
+  <div id="quiz"></div>
+  <p class="descubra" id="placarQuiz"></p>
+</section>
+
+<section id="p10">
+  <h2>Glossário</h2>
+  <table><tr><th>Palavra</th><th>Em poucas palavras</th></tr><tr><td>Neurônio</td><td>célula que recebe, soma e transmite sinais</td></tr><tr><td>Sinapse</td><td>ponto de contato entre dois neurônios</td></tr><tr><td>Potencial de membrana</td><td>voltagem entre dentro e fora da célula</td></tr><tr><td>Limiar</td><td>voltagem a partir da qual há disparo</td></tr><tr><td>Potencial de ação</td><td>o disparo</td></tr><tr><td>Hz</td><td>vezes por segundo</td></tr><tr><td>Excitatório / inibitório</td><td>que aproxima / afasta do disparo</td></tr><tr><td>Neurônio sensorial / motor</td><td>o que sente / o que move um músculo</td></tr><tr><td>Interneurônio</td><td>o que liga neurônios a neurônios; é quase o cérebro todo</td></tr><tr><td>Conectoma</td><td>mapa de todas as ligações</td></tr><tr><td>Plasticidade</td><td>capacidade de mudar as ligações</td></tr><tr><td>MN9</td><td>neurônio motor que ajuda a esticar a tromba</td></tr><tr><td>LIF</td><td>modelo que integra, vaza e dispara</td></tr></table>
+  <h3>Para ir além</h3>
+  <ul>
+    <li>Dorkenwald e colegas, "Neuronal wiring diagram of an adult brain", <i>Nature</i>, 2024.</li>
+    <li>Schlegel e colegas, anotação dos tipos de neurônio do FlyWire, <i>Nature</i>, 2024.</li>
+    <li>Shiu e colegas, modelo computacional do cérebro da mosca, <i>Nature</i>, 2024.</li>
+    <li>Kandel e colegas, <i>Princípios de Neurociências</i> (livro).</li>
+    <li>codex.flywire.ai, para passear pelo conectoma.</li>
+  </ul>
+</section>
+</main>
+<script src="aprender.js"></script>
+<script src="aprender-extra.js"></script>
+</body>
+</html>

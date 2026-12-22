@@ -1,0 +1,121 @@
+/* Telejornal e almanaque: papel, tinta e uma cor de urgência. Vale por cima do visual antigo. */
+body.tv{--papel:#f2ecdd;--papel2:#e6dec9;--tinta:#1e1a15;--suave:#6d655a;--urgente:#b3261e;background:#1b2233;color:var(--tinta);font-family:"Segoe UI",system-ui,sans-serif}
+.tv header{background:var(--papel);border-bottom:4px solid var(--tinta);color:var(--tinta)}
+.tv h1{font:700 24px Georgia,serif;letter-spacing:-.01em}
+.tv button{background:var(--papel2);color:var(--tinta);border-radius:2px}
+.tv button:hover:not(:disabled){background:#d8cdb1}
+.tv button.grande,.tv nav button.ativa{background:var(--tinta);color:var(--papel)}
+.tv select,.tv input[type=text]{background:#fff;color:var(--tinta);border:1px solid #c9bfa6;border-radius:2px}
+.tv #turno{background:var(--urgente);color:#fff;border-radius:2px}
+.tv #config,.tv #ajuda{background:var(--papel);border-bottom:1px solid #c9bfa6}
+.tv #config .grupo{background:var(--papel2)}
+.tv #config .grupo b,.tv #guia h4{color:var(--urgente)}
+.tv nav button{background:var(--papel2);color:var(--tinta)}
+.tv section,.tv .baixo details,.tv .lado-duelo{background:var(--papel);color:var(--tinta);border-radius:2px;border-top:3px solid var(--tinta);box-shadow:0 6px 24px rgba(10,8,4,.25)}
+.tv h2{font:700 15px Georgia,serif;text-transform:none;opacity:1;border-bottom:1px solid rgba(30,26,21,.25);padding-bottom:4px}
+.tv .baixo summary{font:700 16px Georgia,serif}
+.tv #duelo{background:none}
+.tv .legenda,.tv .controles{color:#d9d3c2}
+.tv .baixo .controles{color:var(--tinta)}
+.tv .placar{color:var(--urgente)}
+.tv #cronica .canto,.tv #cronica .gloria{color:var(--urgente)}
+.tv #cronica .luto{color:var(--suave)}
+.tv .dec{border-left-color:#b9ae93}
+.tv .dec.cerebro{border-left-color:#2f7fb8;background:#2f7fb822}
+.tv #dica{background:#efe2b8;border-left-color:#d9971c}
+.tv #narra3d{background:var(--papel)!important;color:var(--tinta)}
+.tv .layout{grid-template-columns:minmax(0,2.4fr) minmax(300px,1fr)}
+@media(max-width:1000px){.tv .layout{grid-template-columns:minmax(0,1fr)}}
+
+
+/* ---------- tela limpa: barra fina, planeta, manchete de uma linha; o resto na gaveta do Menu ---------- */
+body.tv{overflow:hidden;height:100vh}
+#tv{position:fixed;left:0;right:0;top:40px;bottom:30px;z-index:1;background:#0e1424;overflow:hidden}
+#tvCena{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+body.tv.menu #tv{right:290px}
+
+.tv header{position:fixed;left:0;right:0;top:0;height:40px;z-index:3;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:8px;padding:0 8px;border:0;border-bottom:2px solid var(--tinta);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.tv header h1{display:none}
+.tv header .transporte{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;white-space:nowrap;flex:none}
+.tv header button,.tv header button.grande{margin:0;padding:3px 8px;font-size:12px;flex:none}
+.tv header select{font-size:12px;padding:1px;max-width:96px}
+.tv header label,.tv header #turno{font-size:11.5px}
+.tv header .transporte label+span:not(#turno){display:none}
+#tvTitulo{display:flex;gap:8px;align-items:baseline;white-space:nowrap;flex:none}
+#tvTitulo b{font:700 16px Georgia,serif} #tvTitulo span{font-size:11.5px;color:var(--suave)} #tvTitulo small{display:none}
+#tvZoom{display:flex;gap:3px;margin-left:auto;flex:none}
+.tv #tvZoom button{width:26px}
+.tv header #tvAbreMenu{background:var(--tinta);color:var(--papel)}
+
+.tv #tvBaixo{position:fixed;left:0;right:0;bottom:0;height:30px;z-index:3;display:flex;gap:14px;align-items:center;padding:0 10px;background:var(--papel);color:var(--tinta);white-space:nowrap;overflow:hidden}
+.tv #tvBaixo #jornalTira{margin:0;padding:0;border:0;background:none;box-shadow:none;flex:1;min-width:0;align-items:center}
+.tv #tvBaixo #jornalTira b{display:none}
+.tv #tvBaixo #jornalTira span{font:700 13.5px Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tv #tvBaixo #jornalTira button{margin:0;padding:0 4px}
+.tv #tvBaixo #narra{position:static;background:none;color:var(--urgente);min-height:0;padding:0;font:600 12px system-ui;max-width:42%;overflow:hidden;text-overflow:ellipsis}
+
+#tvMenu{position:fixed;right:0;top:40px;bottom:30px;width:290px;box-sizing:border-box;z-index:4;overflow-y:auto;background:var(--papel2);color:var(--tinta);padding:8px;display:none;flex-direction:column;gap:8px}
+body.tv.menu #tvMenu{display:flex}
+#tvMenu>*{flex:none}
+#tvColuna{display:flex;flex-direction:column;gap:4px}
+.tv #tvColuna button,.tv #tvMenu .menu button{margin:0;padding:5px 8px;font-size:12.5px;width:100%;background:var(--papel)}
+.tv #tvColuna #tvTurno{background:var(--tinta);color:var(--papel)}
+.tv #tvColuna #tvVerDecide{display:none}
+#tvExtra,#tvEnxames{display:flex;flex-direction:column;gap:4px}
+#tvExtra:empty{display:none}
+.tv #tvColuna #tvEnxames button{text-align:left;border-left:6px solid;white-space:pre}
+.tv #tvMenu .menu{display:flex;flex-direction:column;gap:4px}
+.tv #tvMenu #btnConfig,.tv #tvMenu #btnAjuda{display:none} /* os mesmos da lista acima */
+#tvDecide{background:var(--papel);padding:8px;border-radius:3px}
+#tvDecide h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:6px;align-items:center;font:700 10.5px system-ui;letter-spacing:.06em;color:var(--urgente)}
+.tv #tvDecide h3 button{margin:0;padding:0 7px}
+#tvDecide.min>:not(h3){display:none!important}
+#tvPergunta{font:13px/1.3 Georgia,serif;max-height:90px;overflow:hidden;margin-bottom:4px}
+#tvCerebro{width:100%;display:block;border-radius:3px;background:#12141c}
+#tvDecide>small{color:var(--suave);font-size:11px}
+.tv #tvDecide #vivo{max-height:180px;overflow:auto;padding:6px;font-size:12px}
+#tvAncora{align-self:center;width:200px;height:170px;border:2px solid var(--papel)}
+#tvAncora canvas,#tvJanelaImg{display:block;width:100%}
+#tvJanelaImg{cursor:pointer}
+#tvLetreiro{font-size:11.5px;color:var(--suave)}
+#tvMenu #cerebro{font-size:11px;color:var(--suave)}
+
+.tv #tvAtacar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);margin:0;background:var(--urgente);color:#fff;font:700 16px Georgia,serif;padding:8px 22px}
+#tvCidadeBarra{position:absolute;left:8px;bottom:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#tvCidadeBarra b{color:#fff;font:700 16px Georgia,serif;text-shadow:0 1px 8px #000}
+.tv #tvCidadeBarra button{margin:0;padding:3px 8px;font-size:12px}
+.tv.vendo-cidade #tvFichas,.tv #tvPaises,.tv #tvJanelaCidade,.tv #tvJanelaMin{display:none}
+#tvFichas button,.tv #tvFichas button{position:absolute;left:0;top:0;margin:0;padding:0 5px;min-width:18px;height:15px;white-space:nowrap;font:700 11px/13px "Segoe UI",system-ui;color:#fff;text-shadow:0 1px 2px #000;border:1px solid #fff;border-radius:8px}
+.tv #tvFichas button:hover:not(:disabled){z-index:3;filter:brightness(1.2)}
+#tvFichas button.sel{outline:2px solid #fff;z-index:2}
+#tvFichas button.alvo{outline:2px dashed #ff2a1a;z-index:2}
+#tvFichas button.pode{outline:1.5px solid #ffd21a}
+
+.tv #cartao{inset:auto;top:44px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(520px,90vw);padding:3px 14px;background:rgba(20,16,12,.8);border:0;border-radius:3px;pointer-events:none;z-index:4}
+.tv #cartao b{font-size:14px;letter-spacing:1px} .tv #cartao span{display:none}
+.tv #faixa{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:25;pointer-events:none;white-space:nowrap}
+
+/* gavetas do jogo antigo: fechadas ficam fora da tela (os desenhos continuam com tamanho) */
+.tv .layout{display:block;padding:0}
+.tv .layout .esq,.tv .layout .dir,.tv .baixo{position:fixed;left:-20000px;top:0;width:1000px;height:100vh;overflow:auto;max-height:none;z-index:6;background:var(--papel);color:var(--tinta);padding:10px}
+.tv.g-estudio .layout .esq{left:10px;right:10px;top:52px;bottom:10px;width:auto;height:auto;box-shadow:0 0 0 100vmax rgba(5,10,16,.55)}
+.tv.g-estudio .esq nav{padding-right:130px}
+.tv.g-turno .layout .dir{top:46px;left:auto;right:0;width:min(430px,100vw);padding-top:48px;box-shadow:0 0 30px #000a}
+.tv.g-cronica .baixo{top:46px;left:auto;right:0;width:min(640px,100vw);display:block;padding-top:48px;box-shadow:0 0 30px #000a}
+.tv .baixo details{margin-bottom:8px}
+.tv .layout .dir section{flex:none}
+.tv #config,.tv #ajuda{position:fixed;left:20px;right:20px;top:50px;max-height:calc(100vh - 90px);overflow:auto;z-index:8;box-shadow:0 10px 40px #000a}
+.tv #tvFechar{position:fixed;right:14px;top:14px;z-index:35;margin:0;background:var(--urgente);color:#fff}
+.tv #flutua{z-index:40}
+.tv .dica{z-index:70}
+.tv.sem3d #tv{display:none}
+
+@media(max-width:900px){
+  body.tv.menu #tv{right:0}
+  #tvMenu{width:min(290px,88vw)}
+  #tvTitulo span{display:none}
+  .tv #tvBaixo #narra{display:none}
+}
+.tv .layout .legenda,.tv .layout .controles{color:var(--tinta)}
+.tv #tvTitulo+*{flex:none}
+@media(max-width:600px){#tvTitulo{display:none}.tv header label{font-size:0}.tv header select{font-size:11px;max-width:64px}.tv header #tvAbreMenu{position:sticky;right:0}}

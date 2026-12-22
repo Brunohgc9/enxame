@@ -1,0 +1,25 @@
+:root { --papel: #f2ecdd; --papel2: #e6dec9; --tinta: #1e1a15; --suave: #6d655a; --urgente: #b3261e; --serifa: Georgia, "Iowan Old Style", Cambria, serif; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--papel); color: var(--tinta); font: 17px/1.6 "Segoe UI", system-ui, sans-serif; }
+header, main { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 24px; border-bottom: 4px double var(--tinta); padding-bottom: 14px; }
+h1 { font: 700 clamp(34px, 7vw, 56px)/1.05 var(--serifa); margin: 18px 0 8px; }
+h2 { font: 700 28px/1.2 var(--serifa); margin: 0 0 8px; }
+h3 { font: 700 19px var(--serifa); margin: 22px 0 4px; }
+.olho { font: italic 19px/1.45 var(--serifa); color: var(--suave); margin: 0 0 16px; }
+a { color: var(--urgente); }
+nav { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; }
+section { padding: 36px 0 30px; border-bottom: 1px solid rgba(30,26,21,.3); }
+canvas { display: block; width: 100%; height: auto; background: #12141c; margin: 14px 0 10px; }
+.controles { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+label { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+input[type=range] { width: 180px; accent-color: var(--urgente); }
+output { min-width: 34px; font-variant-numeric: tabular-nums; }
+button { font: 15px "Segoe UI", system-ui, sans-serif; background: var(--tinta); color: var(--papel); border: 0; border-radius: 2px; padding: 9px 14px; cursor: pointer; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #2f7fb8; outline-offset: 2px; }
+.descubra { border-left: 6px solid var(--urgente); padding-left: 12px; }
+.nota { font-size: 14px; color: var(--suave); }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid rgba(30,26,21,.18); }
+td i { display: inline-block; width: calc(var(--v) * 22px + 2px); height: 11px; background: #d9971c; margin-right: 8px; }

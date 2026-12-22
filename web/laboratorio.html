@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratório do Enxame</title>
+<link rel="stylesheet" href="aprender.css">
+<style>
+  .lab{display:grid;gap:14px}
+  .neuronios{display:flex;flex-wrap:wrap;gap:6px}
+  .neuronios button{border:1px solid #1e1a15;background:#fffaf0;color:#1e1a15;border-radius:5px;padding:5px 9px;cursor:pointer;font:13px system-ui}
+  .neuronios button[aria-pressed=true]{background:#b3261e;color:#fff;text-decoration:line-through}
+  .res{display:flex;align-items:center;gap:8px;margin:5px 0;font:13px system-ui}
+  .res b{width:150px} .res .b{height:16px;background:#b3261e;border-radius:3px;min-width:2px}
+  .grande{font:600 15px system-ui;padding:9px 14px;border:0;border-radius:6px;background:#1e1a15;color:#f2ecdd;cursor:pointer}
+  .grande:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<header>
+  <p><a href="./">← Voltar ao jogo</a> · <a href="aprender.html">Lições</a></p>
+  <h1>Laboratório: desligue um neurônio</h1>
+  <p>Este é o mesmo método que neurocientistas usam para descobrir o que cada neurônio faz: calar e observar. Aqui ele roda no cérebro completo, com 138.639 neurônios. O que se mede é quantas vezes o neurônio da tromba (MN9) dispara: é a mosca tentando comer.</p>
+</header>
+<main class="lab">
+  <section>
+    <h2>1. Dê açúcar</h2>
+    <label>Força do açúcar: <input type="range" id="hz" min="30" max="120" value="80"> <output id="hzv"></output></label>
+    <p><button class="grande" id="medir">Medir 12 moscas normais</button></p>
+  </section>
+  <section>
+    <h2>2. Escolha quem calar</h2>
+    <p>Estes neurônios dispararam no caminho até a tromba. O número é a distância: 1 fala direto com o neurônio da tromba. “+” anima, “−” freia.</p>
+    <div class="neuronios" id="lista">Meça as moscas normais primeiro.</div>
+    <p><button class="grande" id="testar" disabled>Medir 12 moscas com os escolhidos calados</button> <button class="grande" id="limpar">Limpar escolha</button></p>
+  </section>
+  <section>
+    <h2>3. Compare</h2>
+    <div id="resultados">Os resultados aparecem aqui.</div>
+    <p id="conclusao"><strong></strong></p>
+    <p>Cada mosca varia porque o açúcar chega em instantes sorteados. Por isso medimos 12 e olhamos a média. Uma diferença pequena pode ser só sorte: repita antes de acreditar.</p>
+  </section>
+</main>
+<script src="site.js"></script>
+<script src="laboratorio.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+Texturas e céus de Poly Haven (polyhaven.com), licença CC0:
+kloofendal_48d_partly_cloudy_puresky (dia.hdr)
+kloofendal_overcast_puresky (nublado.hdr)
+qwantani_sunset_puresky (tarde.hdr)
+leafy_grass (grama.jpg)
+asphalt_02 (asfalto.jpg)
+concrete_pavement (calcada.jpg)

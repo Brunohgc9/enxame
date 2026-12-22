@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enxame · todos os cérebros</title>
+<style>
+  html,body{margin:0;background:#0b1020;color:#eee;font:14px "Segoe UI",system-ui,sans-serif}
+  header{position:fixed;inset:0 0 auto 0;z-index:2;display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:8px 14px;background:#141b30}
+  header b{font-size:16px} select,button,a{font:inherit;color:#eee;background:#26304f;border:0;border-radius:4px;padding:5px 10px;text-decoration:none}
+  #gl{position:fixed;inset:0;width:100vw;height:100vh}
+  #nomes div{position:fixed;font-size:12px;text-shadow:0 0 4px #000;pointer-events:none;white-space:nowrap}
+</style></head><body>
+<canvas id="gl"></canvas><div id="nomes"></div>
+<header><a href="./">← Jogo</a><b>Todos os cérebros</b>
+  <label>cérebros por rodada <select id="qtd"><option>6</option><option selected>12</option><option>24</option><option>48</option><option>96</option></select></label>
+  <button id="pausa">Pausar</button><span id="estado">carregando as posições dos neurônios…</span></header>
+<script src="site.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const chaveUrl = new URLSearchParams(location.search).get("chave");
+if (chaveUrl) sessionStorage.setItem("chaveEnxame", chaveUrl);
+const chave = sessionStorage.getItem("chaveEnxame") || "";
+const gl = $("gl").getContext("webgl", { antialias: false });
+const prog = gl.createProgram();
+for (const [tipo, fonte] of [[gl.VERTEX_SHADER, "attribute vec3 p;attribute float a;uniform float g,asp,tam;varying float v;void main(){float c=cos(g),s=sin(g);vec3 q=vec3(c*p.x+s*p.z,p.y,c*p.z-s*p.x);gl_Position=vec4(q.x*1.15/max(asp,1.0),q.y*1.15*min(asp,1.0),0.0,1.0);gl_PointSize=tam*(1.0+a*2.0);v=a;}"],
+  [gl.FRAGMENT_SHADER, "precision mediump float;uniform vec3 cor;varying float v;void main(){gl_FragColor=vec4(mix(vec3(.22,.3,.55),cor,step(.01,v)),.28+v*.72);}"]]) {
+  const s = gl.createShader(tipo); gl.shaderSource(s, fonte); gl.compileShader(s); gl.attachShader(prog, s);
+}
+gl.linkProgram(prog); gl.useProgram(prog);
+const atP = gl.getAttribLocation(prog, "p"), atA = gl.getAttribLocation(prog, "a");
+const u = n => gl.getUniformLocation(prog, n);
+const uG = u("g"), uAsp = u("asp"), uTam = u("tam"), uCor = u("cor");
+let pos, fundo, nFundo, cerebros = [], rodando = true, simulados = 0, inicio = 0, info = {};
+const vivo = gl.createBuffer(), brilho = gl.createBuffer();
+
+function montar(n) {
+  cerebros = Array.from({ length: n }, (_, k) => ({ disparos: new Map(), estado: "na fila", total: 0, lado: k < n / 2 ? "a" : "d" }));
+  $("nomes").textContent = "";
+  for (const c of cerebros) $("nomes").append(c.nome = document.createElement("div"));
+}
+function desenhar(agora) {
+  const w = gl.canvas.width = innerWidth, h = gl.canvas.height = innerHeight, topo = document.querySelector("header").offsetHeight;
+  gl.viewport(0, 0, w, h); gl.clearColor(.043, .063, .125, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  if (!fundo) return requestAnimationFrame(desenhar);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+  const n = cerebros.length, col = Math.max(1, Math.round(Math.sqrt(n * w / (h - topo) / 1.3))), lin = Math.ceil(n / col);
+  const cw = w / col, ch = (h - topo) / lin;
+  cerebros.forEach((c, k) => {
+    const x = (k % col) * cw, y = topo + Math.floor(k / col) * ch;
+    gl.viewport(x, h - y - ch, cw, ch);
+    gl.uniform1f(uG, agora / 4000 + k * .4); gl.uniform1f(uAsp, cw / ch); gl.uniform1f(uTam, 1);
+    gl.uniform3f(uCor, 1, .6, .2);
+    gl.bindBuffer(gl.ARRAY_BUFFER, fundo); gl.enableVertexAttribArray(atP); gl.vertexAttribPointer(atP, 3, gl.FLOAT, false, 0, 0);
+    gl.disableVertexAttribArray(atA); gl.vertexAttrib1f(atA, 0); gl.drawArrays(gl.POINTS, 0, nFundo);
+    if (c.disparos.size) {
+      const p = new Float32Array(c.disparos.size * 3), a = new Float32Array(c.disparos.size);
+      let q = 0;
+      for (const [i, quando] of c.disparos) {
+        p[q * 3] = pos[i * 3] / 32767; p[q * 3 + 1] = pos[i * 3 + 1] / 32767; p[q * 3 + 2] = pos[i * 3 + 2] / 32767;
+        a[q++] = Math.max(.2, 1 - (agora - quando) / 1500);
+      }
+      gl.uniform1f(uTam, 2.2); gl.uniform3f(uCor, ...(c.lado === "a" ? [1, .62, .15] : [.2, .9, 1]));
+      gl.bindBuffer(gl.ARRAY_BUFFER, vivo); gl.bufferData(gl.ARRAY_BUFFER, p, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(atP, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, brilho); gl.bufferData(gl.ARRAY_BUFFER, a, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(atA); gl.vertexAttribPointer(atA, 1, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.POINTS, 0, q);
+    }
+    c.nome.style.left = x + 8 + "px"; c.nome.style.top = y + 4 + "px";
+    c.nome.textContent = `mosca ${k + 1} · ${c.estado}${c.total ? " · " + c.total + " disparos" : ""}`;
+    c.nome.style.color = c.estado === "simulando" ? "#ffd166" : "#9fb0d8";
+  });
+  requestAnimationFrame(desenhar);
+}
+async function rodada() {
+  const n = +$("qtd").value, metade = n / 2;
+  if (cerebros.length !== n) montar(n);
+  for (const c of cerebros) c.nova = true;  // os disparos anteriores ficam acesos até chegarem os novos
+  const r = await fetch("/vivo/moscas", { method: "POST", headers: { "Content-Type": "application/json", "X-Chave": chave },
+    body: JSON.stringify({ a: metade, d: metade, ca: null, cd: null }) });
+  if (!r.ok) throw new Error((await r.json()).erro);
+  const leitor = r.body.getReader(), texto = new TextDecoder();
+  let resto = "";
+  for (;;) {
+    const { value, done } = await leitor.read();
+    if (done) break;
+    const linhas = (resto + texto.decode(value, { stream: true })).split("\n");
+    resto = linhas.pop();
+    for (const linha of linhas) {
+      const m = JSON.parse(linha);
+      if (m.erro) throw new Error(m.erro);
+      const c = cerebros[m.k];
+      if (m.i && c) {
+        if (c.nova) { c.nova = false; c.disparos.clear(); c.total = 0; }
+        for (const i of m.i) c.disparos.set(i, performance.now());
+        c.total += m.i.length; c.estado = m.agora >= m.dur ? "pronta" : "simulando";
+        if (m.agora >= m.dur) simulados++;
+      }
+      if (m.fim) {  // o servidor limita quantas moscas cabem numa batalha: as que sobram saem da tela
+        const feitas = cerebros.filter(x => x.total).length;
+        if (feitas < cerebros.length) for (const x of cerebros) if (!x.total) x.estado = "fora do limite desta máquina";
+      }
+    }
+  }
+}
+async function laco() {
+  for (;;) {
+    if (!rodando || document.hidden) { await new Promise(ok => setTimeout(ok, 500)); continue; }
+    try {
+      info = await (await fetch("/status")).json();
+      if (!info.pronto) { $("estado").textContent = "os cérebros ainda estão carregando…"; await new Promise(ok => setTimeout(ok, 2000)); continue; }
+      inicio ||= performance.now();
+      await rodada();
+      $("estado").textContent = `${info.cerebros} cérebros de 138.639 neurônios simulando ao mesmo tempo (motor ${info.motor || "?"}${info.gpus ? ", " + info.gpus + " GPU" : ""}) · ${simulados} moscas simuladas · ${(simulados / ((performance.now() - inicio) / 1000)).toFixed(1)} por segundo`;
+      await new Promise(ok => setTimeout(ok, 1200));
+    } catch (e) { $("estado").textContent = "Erro: " + e.message; await new Promise(ok => setTimeout(ok, 3000)); }
+  }
+}
+$("pausa").onclick = () => { rodando = !rodando; inicio = 0; simulados = 0; $("pausa").textContent = rodando ? "Pausar" : "Continuar"; };
+montar(12);
+requestAnimationFrame(desenhar);
+fetch("neuronios.bin").then(r => r.arrayBuffer()).then(b => {
+  const n = b.byteLength / 7; pos = new Int16Array(b, 0, n * 3);
+  nFundo = Math.ceil(n / 9);  // um em cada nove neurônios desenha o formato do cérebro
+  const f = new Float32Array(nFundo * 3);
+  for (let k = 0; k < nFundo; k++) for (let c = 0; c < 3; c++) f[k * 3 + c] = pos[k * 27 + c] / 32767;
+  fundo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, fundo); gl.bufferData(gl.ARRAY_BUFFER, f, gl.STATIC_DRAW);
+  laco();
+});
+</script></body></html>
